@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "morap"
+name = "histopeer"
 version = "0.1.0"
-description = "MoRAP: morphology-guided readout and propagation for histology-based spatial gene expression prediction"
+description = "HistoPeer: within-section morphological self-similarity for spatial gene expression prediction"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -35,13 +35,13 @@ figures = [
 ]
 
 [project.scripts]
-morap = "morap.model:main"
+histopeer = "histopeer.model:main"
 
 [project.urls]
-Repository = "https://github.com/Seven595/MoRAP"
+Repository = "https://github.com/Seven595/HistoPeer"
 
 [tool.setuptools.packages.find]
-include = ["morap*"]
+include = ["histopeer*"]
 
 [tool.setuptools.package-data]
-morap = ["configs/*.json"]
+histopeer = ["configs/*.json"]

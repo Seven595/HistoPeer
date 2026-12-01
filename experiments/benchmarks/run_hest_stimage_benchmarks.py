@@ -22,8 +22,7 @@ from typing import Sequence
 
 import numpy as np
 
-from morap.compat import compatible_environment
-from morap.paths import ARCHIVE_ROOT, REPOSITORY_ROOT, RESULTS_ROOT
+from histopeer.paths import ARCHIVE_ROOT, REPOSITORY_ROOT, RESULTS_ROOT
 
 ARCHIVE = ARCHIVE_ROOT
 PROJECT = REPOSITORY_ROOT
@@ -81,21 +80,21 @@ def contracts() -> list[dict[str, object]]:
 def environment(contract: Path, gpu: str, threads: int) -> dict[str, str]:
     value = os.environ.copy()
     value.update({
-        "MORAP_EXTERNAL_CONTRACT": str(contract.resolve()),
-        "MORAP_EGN_EMBEDDING_ROOT": str((FEATURES / "egn").resolve()),
-        "MORAP_DEEPPT_FEATURE_ROOT": str((FEATURES / "deeppt").resolve()),
-        "MORAP_ISTAR_FEATURE_ROOT": str((FEATURES / "istar").resolve()),
-        "MORAP_CELLPOSE_NUCLEI_ROOT": str((FEATURES / "cellpose/slides").resolve()),
-        "MORAP_UNI_ROOT": str((FEATURES / "uni_v1").resolve()),
+        "HISTOPEER_EXTERNAL_CONTRACT": str(contract.resolve()),
+        "HISTOPEER_EGN_EMBEDDING_ROOT": str((FEATURES / "egn").resolve()),
+        "HISTOPEER_DEEPPT_FEATURE_ROOT": str((FEATURES / "deeppt").resolve()),
+        "HISTOPEER_ISTAR_FEATURE_ROOT": str((FEATURES / "istar").resolve()),
+        "HISTOPEER_CELLPOSE_NUCLEI_ROOT": str((FEATURES / "cellpose/slides").resolve()),
+        "HISTOPEER_UNI_ROOT": str((FEATURES / "uni_v1").resolve()),
         # GR2ST's released adapter appends ``slides/<sample>.npz`` itself.
-        "MORAP_PHIKON_ROOT": str((FEATURES / "phikon").resolve()),
-        "MORAP_PHIKON_CROP_SIZE": "224",
-        "MORAP_RESNET_ROOT": str((FEATURES / "deeppt").resolve()),
-        "MORAP_CHECKPOINT_SELECTION_SCOPE": "inner_validation",
+        "HISTOPEER_PHIKON_ROOT": str((FEATURES / "phikon").resolve()),
+        "HISTOPEER_PHIKON_CROP_SIZE": "224",
+        "HISTOPEER_RESNET_ROOT": str((FEATURES / "deeppt").resolve()),
+        "HISTOPEER_CHECKPOINT_SELECTION_SCOPE": "inner_validation",
         "CUDA_VISIBLE_DEVICES": gpu, "OMP_NUM_THREADS": str(threads),
         "MKL_NUM_THREADS": str(threads), "HF_HUB_OFFLINE": "1",
     })
-    return compatible_environment(value)
+    return value
 
 
 def fold_command(method: str, fold: int, seed: int, output: Path, epochs: int) -> list[str]:

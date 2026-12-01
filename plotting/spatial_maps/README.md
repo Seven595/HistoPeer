@@ -13,10 +13,10 @@ configuring the paths in the main [README](../../README.md):
 
 ```bash
 python plotting/spatial_maps/build_cscc_spatial_expression_overviews.py \
-  --output "$MORAP_RESULTS_ROOT/figures/spatial_maps" --dpi 220 --workers 4
+  --output "$HISTOPEER_RESULTS_ROOT/figures/spatial_maps" --dpi 220 --workers 4
 
 python plotting/spatial_maps/build_hest_stimage_spatial_expression_overviews.py \
-  --output "$MORAP_RESULTS_ROOT/figures/spatial_maps" --dpi 220
+  --output "$HISTOPEER_RESULTS_ROOT/figures/spatial_maps" --dpi 220
 ```
 
 The builders check prediction alignment and compare rendered-gene scores

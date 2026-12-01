@@ -1,4 +1,4 @@
-"""Unit tests for the label-free MoRAP numerical core."""
+"""Unit tests for the label-free HistoPeer numerical core."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ import unittest
 import numpy as np
 import torch
 
-from morap import model
-from morap import within_section
+from histopeer import model
+from histopeer import within_section
 
 
 class PatientBalancedRidgeTests(unittest.TestCase):

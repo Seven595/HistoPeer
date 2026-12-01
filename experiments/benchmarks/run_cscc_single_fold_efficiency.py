@@ -18,8 +18,7 @@ import time
 from typing import Iterable
 
 
-from morap.compat import canonical_method_id, compatible_environment
-from morap.paths import ARCHIVE_ROOT, REPOSITORY_ROOT, RESULTS_ROOT
+from histopeer.paths import ARCHIVE_ROOT, REPOSITORY_ROOT, RESULTS_ROOT
 
 PROJECT = REPOSITORY_ROOT
 ARCHIVE = ARCHIVE_ROOT
@@ -33,7 +32,7 @@ COMMON_MISSING = ATTRIBUTION / "run_benchmark_common_missing_original_downstream
 
 
 DISPLAY = {
-    "morap": "MoRAP",
+    "histopeer": "HistoPeer",
     "spahgc": "SpaHGC", "stflow": "STFlow", "hespotex": "HESpotEx",
     "he2gene": "HE2Gene", "stag": "STAG", "egnv1": "EGNv1",
     "egnv2": "EGNv2", "asgnn": "asGNN", "holotea": "HoloTea",
@@ -47,7 +46,7 @@ DISPLAY = {
 
 # Light jobs first so the append-only table remains useful during a long campaign.
 ORDER = (
-    "morap", "genecoder", "igidl", "hespotex", "holotea",
+    "histopeer", "genecoder", "igidl", "hespotex", "holotea",
     "omiclip", "bleep", "mclstexp", "asgnn", "egnv2", "spahgc",
     "deeppt", "gr2st", "deepspace", "heclip", "stag", "stflow",
     "histogene", "istar", "thitogene", "egnv1", "stnet", "he2gene",
@@ -55,7 +54,7 @@ ORDER = (
 )
 
 CACHE_SCOPE = {
-    "morap", "spahgc", "stflow", "hespotex", "stag", "egnv1",
+    "histopeer", "spahgc", "stflow", "hespotex", "stag", "egnv1",
     "egnv2", "asgnn", "holotea", "istar", "gr2st", "mclstexp", "bleep",
     "igidl", "deeppt", "omiclip",
 }
@@ -79,9 +78,9 @@ def command(method: str, output: Path) -> list[str]:
         "he2gene", "heclip", "tcgn", "stnet", "thitogene", "histogene",
         "hist2st", "deepspace", "genecoder",
     }
-    if method == "morap":
+    if method == "histopeer":
         return [
-            str(PYTHON), "-m", "morap.model", "train",
+            str(PYTHON), "-m", "histopeer.model", "train",
             "--fold", "0", "--device", "cuda:0", "--output-root",
             str(runs / method),
         ]
@@ -120,7 +119,7 @@ def command(method: str, output: Path) -> list[str]:
 
 def output_path(method: str, output: Path) -> Path:
     runs = output / "runs"
-    if method == "morap":
+    if method == "histopeer":
         return runs / method / "fold0"
     if method == "hespotex":
         return runs / "hespotex_fixed997" / "fold0"
@@ -171,7 +170,7 @@ def load_quality() -> dict[str, float]:
     with QUALITY.open(newline="", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
             if row["protocol"] == "benchmark_strict_patient_outer_cv4":
-                result[canonical_method_id(row["method_id"])] = float(row["pcc"])
+                result[row["method_id"]] = float(row["pcc"])
     return result
 
 
@@ -189,9 +188,9 @@ def write_csv(rows: Iterable[dict[str, object]], path: Path) -> None:
 
 def write_summary(rows: list[dict[str, object]], output: Path) -> None:
     completed_rows = [row for row in rows if row["status"] == "complete"]
-    morap_wall = next(
+    histopeer_wall = next(
         (float(row["task_wall_seconds"]) for row in completed_rows
-         if row["method_id"] == "morap"),
+         if row["method_id"] == "histopeer"),
         None,
     )
     lines = [
@@ -208,12 +207,12 @@ def write_summary(rows: list[dict[str, object]], output: Path) -> None:
         "",
         "## Results",
         "",
-        "| Method | Strict CV4 PCC¹ | Fold-0 wall time (s) | Relative to MoRAP | Peak GPU increment (MiB) | Peak CPU RSS (MiB) | Timing input |",
+        "| Method | Strict CV4 PCC¹ | Fold-0 wall time (s) | Relative to HistoPeer | Peak GPU increment (MiB) | Peak CPU RSS (MiB) | Timing input |",
         "|---|---:|---:|---:|---:|---:|---|",
     ]
     for row in sorted(completed_rows, key=lambda value: float(value["task_wall_seconds"])):
         wall = float(row["task_wall_seconds"])
-        ratio = "—" if morap_wall is None else f"{wall / morap_wall:.1f}×"
+        ratio = "—" if histopeer_wall is None else f"{wall / histopeer_wall:.1f}×"
         gpu = row["gpu_peak_increment_mib"]
         rss = row["cpu_peak_rss_kib"]
         lines.append(
@@ -261,7 +260,7 @@ def main() -> None:
         "OMP_NUM_THREADS": "8", "MKL_NUM_THREADS": "8",
         "OPENBLAS_NUM_THREADS": "8", "NUMEXPR_NUM_THREADS": "8",
         "TOKENIZERS_PARALLELISM": "false", "HF_HUB_OFFLINE": "1",
-        "MORAP_CHECKPOINT_SELECTION_SCOPE": "inner_validation",
+        "HISTOPEER_CHECKPOINT_SELECTION_SCOPE": "inner_validation",
     })
     gpu_info = subprocess.run(
         [
@@ -323,7 +322,7 @@ def main() -> None:
                 raise RuntimeError("GNU time is required for efficiency measurements")
             process = subprocess.Popen(
                 [time_binary, "-v", "-o", str(time_path), *cmd],
-                cwd=PROJECT, env=compatible_environment(environment), stdout=log,
+                cwd=PROJECT, env=environment, stdout=log,
                 stderr=subprocess.STDOUT, text=True,
             )
             while process.poll() is None:

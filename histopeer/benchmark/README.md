@@ -17,5 +17,5 @@ target transformations. Paired MNP evaluations keep each predictor's scoring
 target fixed before and after propagation. See
 [REPRODUCTION.md](../../REPRODUCTION.md#expression-targets-and-scoring).
 
-Install MoRAP before launching an adapter so that `morap.benchmark` is
+Install HistoPeer before launching an adapter so that `histopeer.benchmark` is
 available in its Python environment.

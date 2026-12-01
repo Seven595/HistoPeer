@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Apply the frozen MoRAP propagation step to comparator predictions.
+"""Apply the frozen HistoPeer propagation step to comparator predictions.
 
 The graph, neighbour count, inverse temperature and rank fusion are imported
-from MoRAP without modification.  For each cSCC patient-CV4 outer-test patient
+from HistoPeer without modification.  For each cSCC patient-CV4 outer-test patient
 the graph is built once from the held-out patient's own frozen CTransPath
 context and local descriptors, then applied to (a) the pointwise ridge readout,
 reproducing the reported 0.421 -> 0.457, and (b) every comparator method with
@@ -16,7 +16,7 @@ predictions are standardized within section before the MNP step; this does not
 change the measured-expression target or refit the predictor.
 
 Usage:
-  python -m morap.analysis.evaluate_comparator_transfer
+  python -m histopeer.analysis.evaluate_comparator_transfer
 """
 
 from __future__ import annotations
@@ -31,10 +31,9 @@ import pandas as pd
 import torch
 from scipy.stats import wilcoxon
 
-from morap import model
-from morap.benchmark import benchmark_external as benchmark
-from morap.compat import artifact_value
-from morap.paths import ARCHIVE_ROOT, RESULTS_ROOT
+from histopeer import model
+from histopeer.benchmark import benchmark_external as benchmark
+from histopeer.paths import ARCHIVE_ROOT, RESULTS_ROOT
 
 FROZEN_RESULT_ROOT = RESULTS_ROOT / "cscc/folds"
 COMPARATOR_INDEX = (
@@ -162,7 +161,7 @@ def run_fold(fold, comparators, local_cache, slides):
         allow_pickle=False,
     ) as payload:
         saved = np.asarray(
-            artifact_value(payload, "morap", "prediction", "candidate"), dtype=np.float32
+            next(payload[k] for k in ("histopeer", "prediction", "candidate") if k in payload), dtype=np.float32
         )
         saved_sections = [str(item) for item in payload["sections"]]
         saved_barcodes = [str(item) for item in payload["barcodes"]]
@@ -170,7 +169,7 @@ def run_fold(fold, comparators, local_cache, slides):
         raise ValueError("reproduction alignment failure")
     reproduction_error = float(np.abs(saved - adapted).max())
 
-    # MoRAP is fitted on section z-scored log1p raw counts, a per-section,
+    # HistoPeer is fitted on section z-scored log1p raw counts, a per-section,
     # per-gene affine map of the official target, so within-section gene-wise
     # PCC against log1p raw counts is exact.
     official_targets = [
@@ -371,7 +370,7 @@ def main():
                 else f"{item['published_baseline_max_abs_error']:.2e}",
             ])
 
-    print(f"MoRAP prediction reproduction max abs error: "
+    print(f"HistoPeer prediction reproduction max abs error: "
           f"{payload['reproduction_max_abs_error']:.3e}")
     print(f"methods dropped for section coverage: {dropped}")
     print(f"{'method':14s} {'base':>7s} {'+adapt':>7s} {'delta':>8s} "

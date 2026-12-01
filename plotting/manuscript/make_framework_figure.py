@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build the MoRAP overview figure from the cSCC P2 serial sections.
+"""Build the HistoPeer overview figure from the cSCC P2 serial sections.
 
 The morphology panel shows neighbours on a second section of the same patient,
-selected by the MoRAP dual-view rank fusion, not by spatial proximity.
+selected by the HistoPeer dual-view rank fusion, not by spatial proximity.
 """
 
 from __future__ import annotations
@@ -20,8 +20,8 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Polygon, Rectang
 import numpy as np
 from PIL import Image
 
-from morap import model
-from morap.paths import DATA_ROOT, RESULTS_ROOT
+from histopeer import model
+from histopeer.paths import DATA_ROOT, RESULTS_ROOT
 
 Image.MAX_IMAGE_PIXELS = None
 

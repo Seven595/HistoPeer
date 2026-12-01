@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Within-section adapter applied to the HESPotEx-aligned MoRAP runs.
+"""Within-section adapter applied to the HESPotEx-aligned HistoPeer runs.
 
-The released HESPotEx runs report MoRAP with the spatial adapter
+The released HESPotEx runs report HistoPeer with the spatial adapter
 switched off: section-LOSO holds out exactly one section, the released operator
 needs at least two sections per patient, so its metadata records
 ``test_graph = "one section per fold, therefore identity A=I"``.  Those numbers
@@ -36,16 +36,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from morap import model
-from morap.within_section import apply as apply_within_section
-from morap.benchmark import hespotex_metrics
-from morap.benchmark import metrics as benchmark_metrics
-from morap.compat import artifact_path
-from morap.paths import ARCHIVE_ROOT, DATA_ROOT, RESULTS_ROOT
+from histopeer import model
+from histopeer.within_section import apply as apply_within_section
+from histopeer.benchmark import hespotex_metrics
+from histopeer.benchmark import metrics as benchmark_metrics
+from histopeer.paths import ARCHIVE_ROOT, DATA_ROOT, RESULTS_ROOT
 
 ARCHIVE = ARCHIVE_ROOT
 DATA = DATA_ROOT
-HESPOTEX_ROOT = artifact_path(ARCHIVE / "hespotex/morap")
+HESPOTEX_ROOT = ARCHIVE / "hespotex/histopeer"
 CONTRACT_ROOT = ARCHIVE / "hespotex/contracts"
 
 OUTPUT = RESULTS_ROOT / "transfer/hespotex"

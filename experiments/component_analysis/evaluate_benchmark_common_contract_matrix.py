@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 
-from morap.paths import ARCHIVE_ROOT, REPOSITORY_ROOT, RESULTS_ROOT
+from histopeer.paths import ARCHIVE_ROOT, REPOSITORY_ROOT, RESULTS_ROOT
 
 PROJECT = REPOSITORY_ROOT
 PYTHON = Path(sys.executable)

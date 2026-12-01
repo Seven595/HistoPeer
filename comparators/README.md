@@ -6,8 +6,8 @@ wrappers for the dataset splits and gene panels used in the experiments.
 Source locations and licensing information are listed in
 [THIRD_PARTY.md](../THIRD_PARTY.md).
 
-Install MoRAP in each adapter environment so that `morap.benchmark` and
-`morap.paths` can be imported. Each comparator also requires its own
+Install HistoPeer in each adapter environment so that `histopeer.benchmark` and
+`histopeer.paths` can be imported. Each comparator also requires its own
 method-specific dependencies, input data, and pretrained weights.
 
 Additional implementations used by the benchmark are located at:

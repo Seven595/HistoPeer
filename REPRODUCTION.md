@@ -10,7 +10,7 @@ This guide documents the workflows implemented in this checkout. The
 synthetic example and numerical tests require only the core package. The
 cSCC training and evaluation commands require prepared data and descriptor
 caches. Benchmark analyses and figure builders additionally use saved
-predictions, summary tables, or supporting scripts under `MORAP_ARCHIVE_ROOT`.
+predictions, summary tables, or supporting scripts under `HISTOPEER_ARCHIVE_ROOT`.
 
 | Workflow | Required inputs beyond the installed package |
 |---|---|
@@ -31,14 +31,14 @@ should not be interpreted as complete coverage of those experiments.
 
 Required inputs are the cSCC expression matrices, raw-patch index, and
 contextual and local CTransPath descriptor caches. Their formats are described
-in [morap/README.md](morap/README.md#input-data), and the directory configuration
+in [histopeer/README.md](histopeer/README.md#input-data), and the directory configuration
 is illustrated in [configs/paths.example.yaml](configs/paths.example.yaml).
 
 ```bash
 for fold in 0 1 2 3; do
-  morap train --fold "$fold" --device cuda:0
+  histopeer train --fold "$fold" --device cuda:0
 done
-morap evaluate
+histopeer evaluate
 ```
 
 Use `--device cpu` when CUDA is unavailable. The training phase fits only the
@@ -46,7 +46,7 @@ two training patients. It does not open validation or outer-test expression.
 The evaluation phase verifies all four prediction artifacts before opening the
 test targets and applies equal patient weighting.
 
-Each `fold<FOLD_ID>/` directory under `$MORAP_RESULTS_ROOT/cscc/folds/`
+Each `fold<FOLD_ID>/` directory under `$HISTOPEER_RESULTS_ROOT/cscc/folds/`
 contains `checkpoint.pt`, `outer_test_predictions.npz`, `run_metadata.json`,
 and `complete.json`. Evaluation writes `evaluation.json` in the parent
 directory. Predictions remain in the section-standardised target space.
@@ -57,10 +57,10 @@ refuses to overwrite an existing `evaluation.json`.
 
 ### HEST and STImage comparator benchmarks
 
-Prepare the HEST data under `$MORAP_DATA_ROOT/hest` and STImage data under
-`$MORAP_DATA_ROOT/stimage`. The STImage workflow also reads protocol files
-from `$MORAP_ARCHIVE_ROOT/stimage/protocol` and targets from
-`$MORAP_DATA_ROOT/stimage/targets`. Generate image patch caches and dataset
+Prepare the HEST data under `$HISTOPEER_DATA_ROOT/hest` and STImage data under
+`$HISTOPEER_DATA_ROOT/stimage`. The STImage workflow also reads protocol files
+from `$HISTOPEER_ARCHIVE_ROOT/stimage/protocol` and targets from
+`$HISTOPEER_DATA_ROOT/stimage/targets`. Generate image patch caches and dataset
 configurations, including split and gene-panel definitions:
 
 ```bash
@@ -94,8 +94,8 @@ environments and weights are method-specific; see
 
 The HEST and STImage scripts apply within-section MNP to saved readout
 predictions for CTransPath and UNI-v1. They read base predictions from
-`$MORAP_ARCHIVE_ROOT/legacy/development/transfer/{hest,stimage}/` and matching
-descriptors from `$MORAP_CACHE_ROOT/{hest,stimage}/`. These scripts evaluate
+`$HISTOPEER_ARCHIVE_ROOT/legacy/development/transfer/{hest,stimage}/` and matching
+descriptors from `$HISTOPEER_CACHE_ROOT/{hest,stimage}/`. These scripts evaluate
 propagation on those files; they do not train the base readouts.
 
 ```bash
@@ -106,9 +106,9 @@ done
 ```
 
 The HESpotEx-aligned cSCC and HER2+ workflow reads base readout predictions
-under `$MORAP_ARCHIVE_ROOT/hespotex/morap`, dataset configurations under
-`$MORAP_ARCHIVE_ROOT/hespotex/contracts`, and expression/descriptor files
-under `$MORAP_DATA_ROOT/{cscc,her2}/derived`. These section-level experiments
+under `$HISTOPEER_ARCHIVE_ROOT/hespotex/histopeer`, dataset configurations under
+`$HISTOPEER_ARCHIVE_ROOT/hespotex/contracts`, and expression/descriptor files
+under `$HISTOPEER_DATA_ROOT/{cscc,her2}/derived`. These section-level experiments
 use different gene panels and splits from the 997-gene cSCC reference:
 
 ```bash
@@ -123,12 +123,12 @@ done
 
 The comparator analysis uses the reference cSCC checkpoints and predictions,
 the index at
-`$MORAP_ARCHIVE_ROOT/detail/01_benchmark/comparators_historical/benchmark_prediction_artifact_index.csv`,
+`$HISTOPEER_ARCHIVE_ROOT/detail/01_benchmark/comparators_historical/benchmark_prediction_artifact_index.csv`,
 and the baseline metric table at
-`$MORAP_ARCHIVE_ROOT/benchmark_strict/per_patient_gene_metrics.csv.gz`:
+`$HISTOPEER_ARCHIVE_ROOT/benchmark_strict/per_patient_gene_metrics.csv.gz`:
 
 ```bash
-python -m morap.analysis.evaluate_comparator_transfer
+python -m histopeer.analysis.evaluate_comparator_transfer
 ```
 
 The analysis builds one descriptor graph per held-out patient and applies
@@ -143,15 +143,15 @@ determined by the prediction index and coverage across all four folds.
 ### cSCC comparator metrics
 
 This evaluator reads comparator predictions under
-`$MORAP_ARCHIVE_ROOT/benchmark/`, cSCC labels, saved STFlow results, and the
-metric helper `$MORAP_ARCHIVE_ROOT/tools/compute_unified_protocol_metrics.py`:
+`$HISTOPEER_ARCHIVE_ROOT/benchmark/`, cSCC labels, saved STFlow results, and the
+metric helper `$HISTOPEER_ARCHIVE_ROOT/tools/compute_unified_protocol_metrics.py`:
 
 ```bash
 python experiments/benchmarks/evaluate_cscc_added_benchmark_metrics.py
 ```
 
 The script writes its tables below
-`$MORAP_RESULTS_ROOT/additional_comparators/cscc/evaluation/` unless
+`$HISTOPEER_RESULTS_ROOT/additional_comparators/cscc/evaluation/` unless
 `--output` is supplied.
 
 ## 3. Figure workflows
@@ -162,24 +162,25 @@ Install the figure extras first:
 python -m pip install -e ".[analysis,figures]"
 ```
 
-### Framework overview
+### Framework overview (Figure 1)
 
 Requires cSCC H&E images, geometry, labels, and both CTransPath descriptor
-views:
+views (the manuscript Figure 1 schematic is also provided directly as TikZ in the
+manuscript source):
 
 ```bash
 python plotting/manuscript/make_framework_figure.py \
-  --output "$MORAP_RESULTS_ROOT/figures/figure1.png"
+  --output "$HISTOPEER_RESULTS_ROOT/figures/figure1.png"
 ```
 
-### Matched-descriptor attribution
+### Matched-descriptor attribution (Supplementary Figure S4)
 
 Requires
-`$MORAP_ARCHIVE_ROOT/reports/comparator_results/benchmark_common_contract_attribution.csv`:
+`$HISTOPEER_ARCHIVE_ROOT/reports/comparator_results/benchmark_common_contract_attribution.csv`:
 
 ```bash
 python plotting/manuscript/make_attribution_figure.py \
-  --output "$MORAP_RESULTS_ROOT/figures/figure2.png"
+  --output "$HISTOPEER_RESULTS_ROOT/figures/supplementary_figure_s4.png"
 ```
 
 Component-analysis workflows are in `experiments/component_analysis/`.
@@ -196,37 +197,37 @@ python experiments/component_analysis/run_benchmark_common_original_downstream.p
 ```
 
 Some encoder-specific attribution scripts also load helpers from
-`MORAP_ARCHIVE_ROOT`. The plotting command above reads an existing CSV;
+`HISTOPEER_ARCHIVE_ROOT`. The plotting command above reads an existing CSV;
 it does not execute these training workflows.
 
 ### Benchmark end-point composite
 
 Requires three pre-rendered source panels under
-`$MORAP_ARCHIVE_ROOT/figures/benchmark/panels/`:
+`$HISTOPEER_ARCHIVE_ROOT/figures/benchmark/panels/`:
 `benchmark_fig2d_cscc_strict.png`, `benchmark_fig3a_cscc_strict.png`, and
 `benchmark_fig3d_cscc_strict.png`. This script assembles those images into a
 composite; it does not recompute the benchmark statistics.
 
 ```bash
 python plotting/manuscript/make_benchmark_figure.py \
-  --output "$MORAP_RESULTS_ROOT/figures/supplementary_benchmark_endpoints.png"
+  --output "$HISTOPEER_RESULTS_ROOT/figures/supplementary_benchmark_endpoints.png"
 ```
 
 ### Spatial-expression maps
 
 The cSCC/HER2+ builder requires saved predictions, metric tables, tissue
-images, and plotting helpers under `$MORAP_ARCHIVE_ROOT/spatial_maps/legacy`.
+images, and plotting helpers under `$HISTOPEER_ARCHIVE_ROOT/spatial_maps/legacy`.
 The HEST/STImage builder requires cohort images and geometry, comparator
-predictions under `$MORAP_ARCHIVE_ROOT/benchmarks/hest_stimage`, and readout
-predictions under `$MORAP_ARCHIVE_ROOT/transfer/{hest,stimage}/uni_v1`.
+predictions under `$HISTOPEER_ARCHIVE_ROOT/benchmarks/hest_stimage`, and readout
+predictions under `$HISTOPEER_ARCHIVE_ROOT/transfer/{hest,stimage}/uni_v1`.
 
 ```bash
 python plotting/spatial_maps/build_cscc_spatial_expression_overviews.py \
-  --output "$MORAP_RESULTS_ROOT/figures/spatial_maps" \
+  --output "$HISTOPEER_RESULTS_ROOT/figures/spatial_maps" \
   --dpi 220 --workers 4
 
 python plotting/spatial_maps/build_hest_stimage_spatial_expression_overviews.py \
-  --output "$MORAP_RESULTS_ROOT/figures/spatial_maps" \
+  --output "$HISTOPEER_RESULTS_ROOT/figures/spatial_maps" \
   --dpi 220
 ```
 
@@ -239,10 +240,10 @@ examples rather than estimates of aggregate model accuracy. See
 
 | Analysis | Command |
 |---|---|
-| Encoder transfer | `python -m morap.analysis.evaluate_encoder_transfer --device cuda:0` |
-| Neighbour accuracy sensitivity | `python -m morap.analysis.analyze_accuracy_sensitivity` |
-| Propagation depth | `python -m morap.analysis.analyze_diffusion_depth` |
-| Descriptor graph views | `python -m morap.analysis.analyze_graph_views` |
+| Encoder transfer | `python -m histopeer.analysis.evaluate_encoder_transfer --device cuda:0` |
+| Neighbour accuracy sensitivity | `python -m histopeer.analysis.analyze_accuracy_sensitivity` |
+| Propagation depth | `python -m histopeer.analysis.analyze_diffusion_depth` |
+| Descriptor graph views | `python -m histopeer.analysis.analyze_graph_views` |
 | Within-section controls | `python experiments/neighbor_controls/run_within_section_control.py train-fold --fold FOLD_ID` |
 | Control aggregation | `python experiments/neighbor_controls/run_within_section_control.py evaluate` |
 | Single-fold efficiency | `python experiments/benchmarks/run_cscc_single_fold_efficiency.py --help` |
@@ -251,10 +252,10 @@ examples rather than estimates of aggregate model accuracy. See
 
 | Workflow | Primary entry point |
 |---|---|
-| cSCC linear readout and MoRAP | `morap train`, then `morap evaluate` |
+| cSCC linear readout and HistoPeer | `histopeer train`, then `histopeer evaluate` |
 | HEST and STImage benchmark table | `experiments/benchmarks/run_hest_stimage_benchmarks.py` |
 | Benchmark and encoder transfer | `experiments/transfer/run_{hest,stimage,hespotex}_within_section.py` |
-| Comparator transfer | `python -m morap.analysis.evaluate_comparator_transfer` |
+| Comparator transfer | `python -m histopeer.analysis.evaluate_comparator_transfer` |
 | Framework figure | `plotting/manuscript/make_framework_figure.py` |
 | Attribution figure | `plotting/manuscript/make_attribution_figure.py` |
 | Benchmark composite | `plotting/manuscript/make_benchmark_figure.py` |
@@ -291,7 +292,7 @@ units.
 ## Validation and reporting
 
 Run `python -m unittest discover -s tests -v` to check the numerical core
-and artifact readers. For cSCC reference results, `morap evaluate` verifies
+and artifact readers. For cSCC reference results, `histopeer evaluate` verifies
 completion records, file hashes, input manifests, and prediction alignment.
 Third-party source checksums can be checked from the repository root with
 `(cd comparators/methods && shasum -a 256 -c MANIFEST.sha256)`.

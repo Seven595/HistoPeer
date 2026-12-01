@@ -16,7 +16,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from morap.paths import ARCHIVE_ROOT, RESULTS_ROOT
+from histopeer.paths import ARCHIVE_ROOT, RESULTS_ROOT
 
 SOURCE = (
     ARCHIVE_ROOT

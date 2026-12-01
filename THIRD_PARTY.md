@@ -2,7 +2,7 @@
 
 The source snapshots under `comparators/methods/` support the benchmark
 adapters. Pretrained weights and datasets must be obtained separately.
-Repository integration includes relative data paths and imports of the MoRAP
+Repository integration includes relative data paths and imports of the HistoPeer
 evaluation utilities. The STAG directory contains encoder checkpoint
 instructions; its benchmark implementation is provided in `experiments/`.
 

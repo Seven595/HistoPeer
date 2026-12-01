@@ -1,4 +1,4 @@
-# STAG resources used by MoRAP
+# STAG resources used by HistoPeer
 
 The manuscript adapter is implemented in
 [`experiments/benchmarks/train_additional_comparators.py`](../../../experiments/benchmarks/train_additional_comparators.py)

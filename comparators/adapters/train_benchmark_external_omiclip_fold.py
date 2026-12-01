@@ -25,14 +25,14 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from morap.benchmark.benchmark_external import (  # noqa: E402
+from histopeer.benchmark.benchmark_external import (  # noqa: E402
     PATCH_ROOT,
     apply_target_transform,
     fit_target_transform,
     load_folds,
     load_slides,
 )
-from morap.paths import CACHE_ROOT, MODEL_ROOT, RESULTS_ROOT
+from histopeer.paths import CACHE_ROOT, MODEL_ROOT, RESULTS_ROOT
 
 
 DEFAULT_OUTPUT = RESULTS_ROOT / "comparator_reruns"

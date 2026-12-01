@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Evaluate MoRAP across ImageNet and pathology encoders.
+"""Evaluate HistoPeer across ImageNet and pathology encoders.
 
-Each encoder is evaluated as patient-equal ridge (α=1e6) and as MoRAP
+Each encoder is evaluated as patient-equal ridge (α=1e6) and as HistoPeer
 (same ridge plus one Borda cross-section step).  Same cSCC RGB224 field.
 """
 
@@ -14,8 +14,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from morap import model
-from morap.paths import CACHE_ROOT, RESULTS_ROOT
+from histopeer import model
+from histopeer.paths import CACHE_ROOT, RESULTS_ROOT
 
 
 RESULT = RESULTS_ROOT / "encoder_transfer"
@@ -155,7 +155,7 @@ def evaluate_encoder(spec, device):
                 "pcc": model.section_pcc(val.target_matrix, ridge, val.sections),
                 "mse": model.section_mse(val.target_matrix, ridge, val.sections),
             },
-            "morap": {
+            "histopeer": {
                 "pcc": model.section_pcc(val.target_matrix, full, val.sections),
                 "mse": model.section_mse(val.target_matrix, full, val.sections),
             },
@@ -175,20 +175,20 @@ def main():
     for name, spec in ENCODERS.items():
         records = evaluate_encoder(spec, device)
         ridge = aggregate(records, "ridge")
-        full = aggregate(records, "morap")
+        full = aggregate(records, "histopeer")
         encoders[name] = {
             "family": spec["family"],
             "dim": spec["dim"],
             "folds": records,
             "ridge": ridge,
-            "morap": full,
+            "histopeer": full,
             "delta_pcc": full["patient_equal_pcc"] - ridge["patient_equal_pcc"],
             "delta_mse": full["patient_equal_mse"] - ridge["patient_equal_mse"],
         }
         print(json.dumps({
             "encoder": name,
             "ridge": ridge["patient_equal_pcc"],
-            "morap": full["patient_equal_pcc"],
+            "histopeer": full["patient_equal_pcc"],
             "delta": encoders[name]["delta_pcc"],
         }), flush=True)
     summary = {
@@ -197,7 +197,7 @@ def main():
         "experiment_id": "encoder_transfer_cscc",
         "protocol": (
             "cSCC development validation; P2 folds averaged first, then equal P2/P5/P10; "
-            "frozen α=1e6 raw ridge; MoRAP adds one Borda cross-section step"
+            "frozen α=1e6 raw ridge; HistoPeer adds one Borda cross-section step"
         ),
         "outer_test_labels_accessed": False,
         "encoders": encoders,
@@ -210,14 +210,14 @@ def main():
                 "encoder": name,
                 "family": row["family"],
                 "ridge_pcc": row["ridge"]["patient_equal_pcc"],
-                "morap_pcc": row["morap"]["patient_equal_pcc"],
+                "histopeer_pcc": row["histopeer"]["patient_equal_pcc"],
                 "delta_pcc": row["delta_pcc"],
                 "ridge_mse": row["ridge"]["patient_equal_mse"],
-                "morap_mse": row["morap"]["patient_equal_mse"],
+                "histopeer_mse": row["histopeer"]["patient_equal_mse"],
                 "patients": {
                     patient: {
                         "ridge": row["ridge"]["patients"][patient]["pcc"],
-                        "morap": row["morap"]["patients"][patient]["pcc"],
+                        "histopeer": row["histopeer"]["patients"][patient]["pcc"],
                     }
                     for patient in ("P2", "P5", "P10")
                 },

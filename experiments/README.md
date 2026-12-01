@@ -9,6 +9,6 @@
 
 Run scripts from the repository root in an environment with the required
 method dependencies. Data, descriptor caches, and saved prediction files are
-configured through `MORAP_*` paths. Some workflows also load analysis helpers
-from `MORAP_ARCHIVE_ROOT`. Consult
+configured through `HISTOPEER_*` paths. Some workflows also load analysis helpers
+from `HISTOPEER_ARCHIVE_ROOT`. Consult
 [REPRODUCTION.md](../REPRODUCTION.md) for commands and required inputs.

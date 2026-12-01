@@ -1,8 +1,9 @@
-"""Reusable within-section morphology propagation utilities.
+"""Within-section morphological neighbour propagation (MNP) for HistoPeer.
 
-These functions support the HEST, STImage and HESpotEx transfer analyses. They
-share MoRAP's descriptor fusion and temperature but exclude the query spot
-from a gallery restricted to one section.
+Selects morphologically matched reference spots within a single tissue section
+using normalised Borda rank fusion of contextual and local pathology
+descriptors, excluding the query spot itself, and averages their predicted
+expression profiles with softmax weights.
 """
 
 from __future__ import annotations
@@ -11,7 +12,7 @@ from collections.abc import Iterable
 
 import numpy as np
 
-from morap import model
+from histopeer import model
 
 
 def radial_pool_weights(
